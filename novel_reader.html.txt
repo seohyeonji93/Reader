@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>소설 번역 리더</title>
+<style>
+:root {
+  --bg: #111;
+  --panel: #181818;
+  --text: #eee;
+  --accent: #aaa;
+}
+.light {
+  --bg: #f4f4f4;
+  --panel: #ffffff;
+  --text: #111;
+  --accent: #555;
+}
+body {
+  margin: 0;
+  font-family: "Apple SD Gothic Neo", "Noto Serif KR", serif;
+  background: var(--bg);
+  color: var(--text);
+}
+.container {
+  display: flex;
+  height: 100vh;
+}
+textarea {
+  width: 50%;
+  height: 100%;
+  padding: 20px;
+  font-size: 16px;
+  line-height: 1.8;
+  background: var(--panel);
+  color: var(--text);
+  border: none;
+  outline: none;
+  resize: none;
+}
+.output {
+  width: 50%;
+  padding: 30px;
+  overflow-y: auto;
+  line-height: 2;
+  background: var(--bg);
+}
+p {
+  margin: 0 0 1.2em 0;
+}
+.dialogue {
+  color: var(--accent);
+}
+.controls {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 8px;
+}
+button, input {
+  padding: 6px 10px;
+  font-size: 13px;
+  border: none;
+  background: #333;
+  color: #fff;
+}
+input {
+  width: 90px;
+}
+button:hover {
+  background: #555;
+}
+</style>
+</head>
+<body>
+
+<div class="controls">
+  <input id="name" placeholder="이름">
+  <button onclick="formatText()">정리</button>
+  <button onclick="replacePronoun()">이름치환</button>
+  <button onclick="toggleMode()">모드</button>
+</div>
+
+<div class="container">
+  <textarea id="input" placeholder="번역한 소설 텍스트 붙여넣기"></textarea>
+  <div class="output" id="output"></div>
+</div>
+
+<script>
+function formatText() {
+  let text = document.getElementById("input").value;
+
+  text = text.replace(/“|”/g, '"');
+
+  const paragraphs = text
+    .split(/\n+/)
+    .filter(p => p.trim() !== "");
+
+  let result = "";
+  paragraphs.forEach(p => {
+    if (p.includes('"')) {
+      result += `<p class="dialogue">${p}</p>`;
+    } else {
+      result += `<p>${p}</p>`;
+    }
+  });
+
+  document.getElementById("output").innerHTML = result;
+}
+
+function replacePronoun() {
+  const name = document.getElementById("name").value;
+  if (!name) return;
+
+  const output = document.getElementById("output");
+  output.innerHTML = output.innerHTML
+    .replace(/그녀/g, name)
+    .replace(/그는/g, name + "는")
+    .replace(/그를/g, name + "를")
+    .replace(/그가/g, name + "가")
+    .replace(/그/g, name);
+}
+
+function toggleMode() {
+  document.body.classList.toggle("light");
+}
+</script>
+
+</body>
+</html>
